@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  # 1. Database Service
+  mongo-db:
+    image: mongo:latest
+    container_name: blog-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  # 2. Backend Service
+  backend-api:
+    build: ./backend
+    container_name: blog-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      # Note: We use 'mongo-db' instead of '127.0.0.1' because Docker maps service names to internal IPs
+      - MONGO_URI=mongodb://mongo-db:27017/mern_blog
+    depends_on:
+      - mongo-db
+
+  # 3. Frontend Service
+  frontend-ui:
+    build: ./frontend
+    container_name: blog-frontend
+    ports:
+      - "5173:80" # Maps local port 5173 to Nginx port 80 inside the container
+    depends_on:
+      - backend-api
+
+volumes:
+  mongo-data:
